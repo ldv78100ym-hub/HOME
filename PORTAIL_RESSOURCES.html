@@ -140,16 +140,6 @@ footer .grow{flex:1;min-width:220px}
 #btnLegal{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 15px;
   cursor:pointer;font-size:.82rem;white-space:nowrap}
 #btnLegal:hover{border-color:var(--acc);color:var(--acc)}
-#legal{position:fixed;inset:0;background:rgba(34,48,63,.45);z-index:80;display:none;
-  align-items:center;justify-content:center;padding:18px}
-#legal.on{display:flex}
-#legalBox{background:#fff;border-radius:16px;box-shadow:var(--shadow2);max-width:620px;width:100%;
-  max-height:86vh;overflow:auto;padding:26px 28px}
-#legalBox h2{margin:0 0 12px;font-size:1.2rem}
-#legalBox p{font-size:.92rem;line-height:1.6}
-#legalBox ul{font-size:.88rem;line-height:1.55;color:var(--mut);padding-left:20px}
-#legalClose{margin-top:14px;background:var(--acc);color:#fff;border:0;border-radius:10px;
-  padding:9px 20px;font-weight:600;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);background:var(--ink);
   color:#fff;border-radius:10px;padding:10px 20px;font-size:.88rem;opacity:0;pointer-events:none;
   transition:opacity .25s,transform .25s;z-index:90;box-shadow:var(--shadow2)}
@@ -177,7 +167,7 @@ footer .grow{flex:1;min-width:220px}
 }
 /* ---------- impression ---------- */
 @media print{
-  #side,#btnMenu,#backdrop,#toolbar,#chips,#moreWrap,#btnLegal,footer,#toast,#legal{display:none !important}
+  #side,#btnMenu,#backdrop,#toolbar,#chips,#moreWrap,#btnLegal,footer,#toast{display:none !important}
   #top{position:static;box-shadow:none}
   #layout{display:block;padding:0}
   #grid{grid-template-columns:repeat(2,1fr)}
@@ -238,24 +228,6 @@ footer .grow{flex:1;min-width:220px}
   <span class="grow" id="footInfo"></span>
   <button id="btnLegal">⚖️ Droits d'auteur</button>
 </footer>
-
-<div id="legal" role="dialog" aria-modal="true">
-  <div id="legalBox">
-    <h2>⚖️ Droits d'auteur</h2>
-    <p><b>© 2026 Yann Merdy.</b> L'ensemble des documents et du code référencés par ce portail est protégé.
-    Toute commercialisation, totale ou partielle, du contenu ou du code est <b>interdite</b>.</p>
-    <p>L'usage pédagogique et personnel est autorisé, à condition de citer l'auteur.
-    Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
-    <ul>
-      <li>Code de la propriété intellectuelle, art. L111-1 : l'auteur jouit d'un droit exclusif et opposable dès la création de l'œuvre.</li>
-      <li>Art. L112-2, 13° : les logiciels et leur code source sont protégés comme œuvres de l'esprit.</li>
-      <li>Art. L122-4 : toute reproduction intégrale ou partielle faite sans consentement de l'auteur est illicite.</li>
-      <li>Art. L335-2 : la contrefaçon est punie de 3 ans d'emprisonnement et 300 000 € d'amende
-      (7 ans et 750 000 € en bande organisée).</li>
-    </ul>
-    <button id="legalClose">Fermer</button>
-  </div>
-</div>
 
 <div id="toast">Lien copié</div>
 
@@ -776,12 +748,11 @@ function wire(){
     if(c&&(ev.target.closest("a")||ev.target.closest("button")))return;
     if(c)c.classList.toggle("open");
   });
-  $("btnLegal").addEventListener("click",function(){$("legal").classList.add("on");});
-  $("legalClose").addEventListener("click",function(){$("legal").classList.remove("on");});
-  $("legal").addEventListener("click",function(ev){if(ev.target===this)this.classList.remove("on");});
+  $("btnLegal").addEventListener("click",function(){$("daModal").hidden=false;});
+  
+  
   document.addEventListener("keydown",function(ev){
     if(ev.key==="Escape"){
-      if($("legal").classList.contains("on")){$("legal").classList.remove("on");return;}
       if($("nlist").style.display==="block"){$("nlist").style.display="none";return;}
       closeMenu();
     }
