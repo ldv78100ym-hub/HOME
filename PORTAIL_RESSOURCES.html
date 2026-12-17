@@ -277,28 +277,72 @@ function typeOf(d){
 var NIV_L={
   college:["🎒","Collège & primaire"],
   seconde:["🌿","Seconde"],
-  premiere:["🌱","Première"],
-  terminale:["🌳","Terminale"],
+  premiere_es:["🔬","1re · Enseignement scientifique"],
+  premiere_sti2d:["⚙️","1re · STI2D"],
+  premiere_stl:["🧫","1re · STL"],
+  premiere_sti2d_stl:["🔗","1re STI2D / STL (commun)"],
+  premiere:["🌱","Première (autre)"],
+  terminale_mc:["🧮","Tle · Maths complémentaires"],
+  terminale_me:["👑","Tle · Maths expertes"],
+  terminale_sti2d:["⚙️","Tle · STI2D"],
+  terminale_stl:["🧫","Tle · STL"],
+  terminale_sti2d_stl:["🔗","Tle STI2D / STL (commun)"],
+  terminale:["🌳","Terminale (autre)"],
   postbac:["🏛️","Post-bac (BTS · CPGE)"],
   trans:["🔄","Transversal"],
   tech:["🛠️","Technique & index"],
   na:["❔","À analyser"]
 };
-var NIV_ORDER=["college","seconde","premiere","terminale","postbac","trans","tech","na"];
+var NIV_ORDER=["college","seconde","premiere_es","premiere_sti2d","premiere_stl","premiere_sti2d_stl","premiere","terminale_mc","terminale_me","terminale_sti2d","terminale_stl","terminale_sti2d_stl","terminale","postbac","trans","tech","na"];
 function nivOf(d){
-  var s=norm(d.nv);
-  if(!s)return "na";
+  var s=norm(d.nv),p=norm(d.p);
+  /* libellé absent : classement par dossier */
+  if(!s){
+    if(p.indexOf("maths_comp")>=0)return "terminale_mc";
+    if(p.indexOf("maths_exp")>=0)return "terminale_me";
+    if(p.indexOf("t_sti2d")>=0)return "terminale_sti2d";
+    if(p.indexOf("p_sti2d")>=0)return "premiere_sti2d";
+    if(p.indexOf("enseignement")>=0&&p.indexOf("scientifique")>=0)return "premiere_es";
+    if(p.indexOf("arithmetique")>=0||p.indexOf("matrices")>=0||p.indexOf("graphes")>=0)return "terminale_me";
+    if(p.indexOf("sts_bio_ac")>=0)return "postbac";
+    return "na";
+  }
   if(s.indexOf("passerelle")>=0||s.indexOf("index")>=0||s.indexOf("fichier vide")>=0||
      s.indexOf("n/a")>=0||s.indexOf("non applicable")>=0||s.indexOf("technique")>=0||
      s.indexOf("infrastructure")>=0||s.indexOf("code")>=0||s.indexOf("documentation")>=0||
      s.indexOf("donnees")>=0)return "tech";
   if(s.indexOf("college")>=0||s.indexOf("cycle 3")>=0||s.indexOf("cycle 4")>=0||s.indexOf("primaire")>=0)return "college";
   if(s.indexOf("bts")>=0||s.indexOf("sts")>=0||s.indexOf("cpge")>=0||s.indexOf("post-bac")>=0||s.indexOf("post bac")>=0)return "postbac";
-  if(s.indexOf("terminale")>=0||s.indexOf("tle")>=0||s.indexOf("maths expertes")>=0||s.indexOf("maths complementaires")>=0)return "terminale";
-  if(s.indexOf("1re")>=0||s.indexOf("1ere")>=0||s.indexOf("premiere")>=0)return "premiere";
+  /* dossiers par classe : signal fort */
+  if(p.indexOf("maths_comp")>=0)return "terminale_mc";
+  if(p.indexOf("maths_exp")>=0)return "terminale_me";
+  if(p.indexOf("t_sti2d")>=0)return "terminale_sti2d";
+  if(p.indexOf("p_sti2d")>=0)return "premiere_sti2d";
+  if(p.indexOf("enseignement")>=0&&p.indexOf("scientifique")>=0)return "premiere_es";
+  /* terminales : maths complémentaires, maths expertes, STL, STI2D */
+  if(s.indexOf("maths complementaires")>=0)return "terminale_mc";
+  if(s.indexOf("maths expertes")>=0)return "terminale_me";
+  if(s.indexOf("specialite maths")>=0)return "terminale_me";
+  if(s.indexOf("terminale")>=0||s.indexOf("tle")>=0){
+    if(s.indexOf("sti2d")>=0&&s.indexOf("stl")>=0)return "terminale_sti2d_stl";
+    if(s.indexOf("sti2d")>=0)return "terminale_sti2d";
+    if(s.indexOf("stl")>=0)return "terminale_stl";
+    return "terminale";
+  }
+  /* premières : enseignement scientifique, STL, STI2D */
+  if(s.indexOf("1re")>=0||s.indexOf("1ere")>=0||s.indexOf("premiere")>=0){
+    if(s.indexOf("enseignement scientifique")>=0)return "premiere_es";
+    if(s.indexOf("sti2d")>=0&&s.indexOf("stl")>=0)return "premiere_sti2d_stl";
+    if(s.indexOf("sti2d")>=0)return "premiere_sti2d";
+    if(s.indexOf("stl")>=0)return "premiere_stl";
+    if(s.indexOf("techno")>=0||s.indexOf("tronc commun")>=0)return "premiere_sti2d_stl";
+    return "premiere";
+  }
   if(s.indexOf("2de")>=0||s.indexOf("seconde")>=0)return "seconde";
+  if(s.indexOf("sti2d")>=0)return "premiere_sti2d";
   return "trans";
 }
+
 var FIL_L={
   gen:["📘","Voie générale"],
   sti:["⚙️","STI2D / STL"],
@@ -407,7 +451,7 @@ var NOTIONS={};
 /* ================= état ================= */
 var FACETS=[
   {id:"type",icon:"📚",label:"Type de document",open:true},
-  {id:"niv",icon:"🎓",label:"Niveau",open:true},
+  {id:"niv",icon:"🎓",label:"Classe & niveau",open:true},
   {id:"fil",icon:"🏫",label:"Filière",open:false},
   {id:"fmt",icon:"🗂️",label:"Format",open:false},
   {id:"ann",icon:"📅",label:"Année scolaire",open:false},
@@ -418,7 +462,7 @@ var SEL={type:[],niv:[],fil:[],fmt:[],ann:[],th:[],col:[]};
 var NOT=[];       /* notions sélectionnées (clés normalisées) */
 var Q="";var QTK=[];
 var SORT="title";var SHOWN=0;var PAGE=150;var RESULT=[];
-var LS="portail_ressources_v1";
+var LS="portail_ressources_v2";
 
 function $(id){return document.getElementById(id);}
 
@@ -563,7 +607,7 @@ function card(e){
     h+="</div>";
   }
   h+='<div class="meta"><span>'+FMT_L[e.fmt][0]+" "+FMT_L[e.fmt][1]+" · "+fmtSize(e.s)+"</span>";
-  if(e.dt)h+="<span>"+fmtDate(e.dt)+"</span>";
+  if(e.dt)h+="<span>MAJ "+fmtDate(e.dt)+"</span>";
   h+='<span class="mcol" title="'+esc(e.p)+'">'+esc(e.col)+"</span></div>";
   h+='<div class="acts"><a class="openbtn" href="'+esc(e.url)+'" target="_blank" rel="noopener">Ouvrir ↗</a>'+
      '<button class="copybtn" data-copy="'+esc(e.url)+'">⧉ Lien</button></div>';
